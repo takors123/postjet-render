@@ -49,6 +49,10 @@ The [Animated Noto Emoji](https://googlefonts.github.io/noto-emoji-animation/), 
 
 They are used unmodified, as npm dependencies. The MPL-2.0 applies to Satori's and resvg's own files: if you change those files and pass them on, share your changes under the MPL.
 
+## Pictures in `docs/`
+
+The banners are set in Instrument Serif, Geist and Geist Mono (SIL Open Font License 1.1; the font files aren't included). The plane in the Postjet logo is from [Lucide](https://github.com/lucide-icons/lucide), under the ISC licence.
+
 ## ffmpeg
 
 Not included. Videos need an `ffmpeg` you install yourself, built with libx264. ffmpeg is under the LGPL or, in builds with libx264, the GPL. H.264 may be covered by patents in some countries.

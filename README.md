@@ -1,3 +1,18 @@
+<p align="center">
+  <a href="https://postjet.io">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/takors123/postjet-render/main/docs/banner-dark.webp">
+      <img alt="postjet-render: one JSON file in, slides and videos out" src="https://raw.githubusercontent.com/takors123/postjet-render/main/docs/banner-light.webp" width="100%">
+    </picture>
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/postjet-render"><img alt="npm version" src="https://img.shields.io/npm/v/postjet-render?color=F2541B&label=npm"></a>
+  <a href="https://github.com/takors123/postjet-render/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/takors123/postjet-render/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-121212"></a>
+</p>
+
 # postjet-render
 
 Turn a JSON file into TikTok, Reels and Shorts posts: slides (JPEG) and videos (MP4) with word-by-word captions. No browser, no cloud, no account.
@@ -164,6 +179,6 @@ A part is one of:
 
 ## Licence
 
-[MIT](LICENSE) for the code, © Aretexe LLC. The fonts, the emoji and the packages have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+[MIT](LICENSE) for the code, © Aretexe LLC. The fonts, the emoji and the packages have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The Postjet name and logo aren't part of the MIT licence.
 
 Want the posts written, designed and scheduled for you too? That is [Postjet](https://postjet.io).
