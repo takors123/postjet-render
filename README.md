@@ -179,6 +179,6 @@ A part is one of:
 
 ## Licence
 
-[MIT](LICENSE) for the code, © Aretexe LLC. The fonts, the emoji and the packages have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The Postjet name and logo aren't part of the MIT licence.
+[MIT](LICENSE) for the code, © Aretexe LLC. The fonts, the emoji and the packages have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The Postjet name and logo, and the photos in the banner, aren't part of the MIT licence.
 
 Want the posts written, designed and scheduled for you too? That is [Postjet](https://postjet.io).
