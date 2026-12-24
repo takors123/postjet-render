@@ -1,0 +1,106 @@
+name: Publish
+
+# A GitHub release publishes its version to npm, with npm's trusted publishing:
+# GitHub proves who it is, so no npm token is stored anywhere. Started by hand,
+# it only checks and packs.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  pack:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - id: pack
+        name: Pack the version of the release
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ -n "$TAG" ] && [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::The release is $TAG, but package.json says $VERSION. Name the release v$VERSION, or change the version first."
+            exit 1
+          fi
+          npm pack --silent
+          npm publish "./postjet-render-$VERSION.tgz" --access public --dry-run
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: postjet-render-*.tgz
+
+  attach:
+    needs: pack
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Put the package on the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" postjet-render-*.tgz --clobber --repo "$GITHUB_REPOSITORY"
+
+  # Apart from the build, so no dependency's code runs where npm trusts us.
+  npm:
+    needs: [pack, attach]
+    # Never while the repository is private: a package on npm is public.
+    if: github.event_name == 'release' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    env:
+      VERSION: ${{ needs.pack.outputs.version }}
+    steps:
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - name: Publish
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' https://registry.npmjs.org/postjet-render)
+          if [ "$status" = 404 ]; then
+            # npm can only trust a workflow for a package it already has.
+            {
+              echo "### The first version is published by hand, once"
+              echo '```bash'
+              echo "npx npm@11 publish $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v$VERSION/postjet-render-$VERSION.tgz --access public"
+              echo '```'
+              echo "CONTRIBUTING.md has the steps. Every release after it is published from here."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::postjet-render isn't on npm yet: publish the first version by hand (see the summary)."
+            exit 0
+          fi
+          if [ "$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/postjet-render/$VERSION")" = 200 ]; then
+            echo "::notice::$VERSION is on npm already."
+            exit 0
+          fi
+          npm publish "./postjet-render-$VERSION.tgz" --access public --tag "$([ "$PRERELEASE" = true ] && echo next || echo latest)"

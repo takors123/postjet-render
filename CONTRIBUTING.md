@@ -32,6 +32,29 @@ pnpm check
 - `src/rendering/`: text layout, drawing, and the ffmpeg composer.
 - `src/domain/`: captions, QR codes, green screens and other rules with no drawing in them.
 
+## Releases (maintainers)
+
+1. Change `version` in `package.json` and push it to `main`.
+2. On GitHub, publish a release whose tag is that version with a `v`: `v0.2.0` for `0.2.0`.
+
+The [Publish](.github/workflows/publish.yml) workflow checks everything again, puts the package on the release and publishes it to npm. No npm token is stored: npm trusts this workflow. A release marked as a pre-release goes out as `postjet-render@next`.
+
+The first version is the exception, because npm can only trust a workflow for a package it already has. Once the repository is public and the `v0.1.0` release has its `.tgz` file, run these three commands on your computer:
+
+```bash
+npx npm@11 login
+```
+
+```bash
+npx npm@11 publish https://github.com/takors123/postjet-render/releases/download/v0.1.0/postjet-render-0.1.0.tgz --access public
+```
+
+```bash
+npx npm@11 trust github postjet-render --repo takors123/postjet-render --file publish.yml --allow-publish
+```
+
+The last one needs two-factor authentication on your npm account.
+
 ## Pull requests
 
 - Add a test that fails without your change.
