@@ -17,7 +17,7 @@
 
 Turn a JSON file into TikTok, Reels and Shorts posts: slides (JPEG) and videos (MP4) with word-by-word captions. No browser, no cloud, no account.
 
-![A slideshow, a captioned video and a green-screen video, each made from one JSON file](docs/demo.gif)
+![A slideshow about food, a beach clip whose captions light up word by word, and a list of books that appears line by line](docs/demo.gif)
 
 It is the renderer behind [Postjet](https://postjet.io), which writes, designs and schedules posts for your brand. This package is the drawing part, free and MIT-licensed.
 
@@ -179,6 +179,6 @@ A part is one of:
 
 ## Licence
 
-[MIT](LICENSE) for the code, © Aretexe LLC. The fonts, the emoji and the packages have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The Postjet name and logo, and the photos in the banner, aren't part of the MIT licence.
+[MIT](LICENSE) for the code, © Aretexe LLC. The fonts, the emoji and the packages have their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). The Postjet name and logo, and the photos and clips in the banner and the GIF, aren't part of the MIT licence.
 
 Want the posts written, designed and scheduled for you too? That is [Postjet](https://postjet.io).

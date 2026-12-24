@@ -20,7 +20,6 @@ pnpm check
 |---|---|
 | `pnpm test` | The tests |
 | `pnpm examples` | Renders the examples into `out/` |
-| `pnpm examples --demo` | Also makes the README's GIF |
 | `pnpm schema` | Writes `schema/*.json` again, after a change to `src/spec.ts` |
 | `pnpm tsx src/cli.ts my.json` | Runs the command from the sources |
 

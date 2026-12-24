@@ -51,7 +51,7 @@ They are used unmodified, as npm dependencies. The MPL-2.0 applies to Satori's a
 
 ## Pictures in `docs/`
 
-The banners are set in Instrument Serif, Geist and Geist Mono (SIL Open Font License 1.1; the font files aren't included). The plane in the Postjet logo is from [Lucide](https://github.com/lucide-icons/lucide), under the ISC licence. The posts in the banners are from [postjet.io](https://postjet.io): their photos aren't under the MIT licence, so please don't reuse them.
+The banners are set in Instrument Serif, Geist and Geist Mono (SIL Open Font License 1.1; the font files aren't included). The plane in the Postjet logo is from [Lucide](https://github.com/lucide-icons/lucide), under the ISC licence. The posts in the banners and in `demo.gif` are from [postjet.io](https://postjet.io): their photos and clips aren't under the MIT licence, so please don't reuse them.
 
 ## ffmpeg
 
