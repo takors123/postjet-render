@@ -1,0 +1,27 @@
+{
+  "$schema": "../schema/video.schema.json",
+  "segments": [
+    {
+      "clip": "media/robot-green.mp4",
+      "durationMs": 3600,
+      "greenScreen": { "behind": "media/forest.jpg" },
+      "text": [{ "text": "When the render is done and you never opened an editor", "style": "white_bg", "position": "top" }]
+    },
+    {
+      "image": "media/sunrise.jpg",
+      "durationMs": 3000,
+      "fadeInMs": 600,
+      "tint": { "color": "#000000", "opacity": 0.3 },
+      "text": [{ "text": "All of this is one JSON file", "style": "tiktok", "size": "l" }]
+    },
+    {
+      "clip": "media/robot-green.mp4",
+      "startMs": 2400,
+      "durationMs": 3000,
+      "greenScreen": { "behind": "media/glow.mp4", "corner": "bottom_right", "size": 0.55 },
+      "text": [{ "text": "Even the corner robot", "style": "yellow_text", "size": "l", "position": "middle" }]
+    }
+  ],
+  "audio": { "track": "media/beat.m4a" },
+  "progressBar": { "color": "#FFD166" }
+}

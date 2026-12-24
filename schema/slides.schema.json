@@ -1,0 +1,431 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "size": {
+      "default": "9:16",
+      "type": "string",
+      "enum": [
+        "9:16",
+        "4:5"
+      ]
+    },
+    "theme": {
+      "default": {
+        "font": "sans"
+      },
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "font": {
+          "default": "sans",
+          "type": "string",
+          "enum": [
+            "sans",
+            "serif"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "language": {
+      "default": "en",
+      "type": "string",
+      "pattern": "^[a-zA-Z]{2,3}(-[a-zA-Z0-9]+)*$"
+    },
+    "slides": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "background": {
+            "default": "#111111",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  }
+                },
+                "required": [
+                  "color"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "A path from this file's folder, or a base64 data: URI."
+                  },
+                  "focal": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "y": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "blur": {
+                    "default": 0,
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 40
+                  },
+                  "tint": {
+                    "type": "object",
+                    "properties": {
+                      "color": {
+                        "default": "#000000",
+                        "type": "string",
+                        "pattern": "^#[0-9a-fA-F]{6}$"
+                      },
+                      "opacity": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 0.9
+                      }
+                    },
+                    "required": [
+                      "opacity"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "image"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "text": {
+            "default": [],
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "maxItems": 12,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "style": {
+                      "default": "tiktok",
+                      "type": "string",
+                      "enum": [
+                        "outline",
+                        "white_text",
+                        "black_text",
+                        "yellow_text",
+                        "white_bg",
+                        "black_bg",
+                        "white_50",
+                        "black_50",
+                        "band",
+                        "hook",
+                        "caption",
+                        "outline_dark",
+                        "light_pink",
+                        "muted_red",
+                        "navy_blue",
+                        "tiktok",
+                        "bold_caps"
+                      ]
+                    },
+                    "size": {
+                      "default": "m",
+                      "type": "string",
+                      "enum": [
+                        "s",
+                        "m",
+                        "l",
+                        "xl"
+                      ]
+                    },
+                    "position": {
+                      "default": "middle",
+                      "type": "string",
+                      "enum": [
+                        "top",
+                        "middle",
+                        "bottom"
+                      ]
+                    },
+                    "align": {
+                      "default": "center",
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "center",
+                        "right"
+                      ]
+                    },
+                    "font": {
+                      "type": "string",
+                      "enum": [
+                        "tiktok_sans",
+                        "inter",
+                        "montserrat",
+                        "poppins",
+                        "oswald",
+                        "bebas_neue",
+                        "anton",
+                        "display_serif",
+                        "text_serif",
+                        "caveat"
+                      ]
+                    },
+                    "weight": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 900
+                    },
+                    "fontSize": {
+                      "type": "number",
+                      "minimum": 16,
+                      "maximum": 300
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0.1,
+                      "maximum": 1.2
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "background": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "pill",
+                        "bar",
+                        "card"
+                      ]
+                    },
+                    "backgroundColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "backgroundOpacity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "opacity": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "strokeColor": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "strokeWidth": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 40
+                    },
+                    "lineHeight": {
+                      "type": "number",
+                      "minimum": 0.7,
+                      "maximum": 3
+                    },
+                    "letterSpacing": {
+                      "type": "number",
+                      "minimum": -10,
+                      "maximum": 60
+                    },
+                    "rotation": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    },
+                    "skewX": {
+                      "type": "number",
+                      "minimum": -45,
+                      "maximum": 45
+                    },
+                    "skewY": {
+                      "type": "number",
+                      "minimum": -45,
+                      "maximum": 45
+                    },
+                    "textCase": {
+                      "type": "string",
+                      "enum": [
+                        "default",
+                        "upper",
+                        "lower",
+                        "title"
+                      ]
+                    },
+                    "header": {
+                      "type": "string",
+                      "maxLength": 60
+                    },
+                    "gapAbove": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 400
+                    },
+                    "badge": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 3
+                    },
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            ]
+          },
+          "layout": {
+            "default": "boxes",
+            "type": "string",
+            "enum": [
+              "boxes",
+              "wall"
+            ]
+          },
+          "stickers": {
+            "default": [],
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "emoji": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "image": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "A path from this file's folder, or a base64 data: URI."
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "width": {
+                  "default": 0.2,
+                  "type": "number",
+                  "minimum": 0.02,
+                  "maximum": 1
+                },
+                "rotation": {
+                  "default": 0,
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                }
+              },
+              "required": [
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "qr": {
+            "type": "object",
+            "properties": {
+              "link": {
+                "type": "string",
+                "maxLength": 500,
+                "format": "uri"
+              },
+              "size": {
+                "default": 0.4,
+                "type": "number",
+                "minimum": 0.25,
+                "maximum": 0.6
+              },
+              "place": {
+                "default": "bottom",
+                "type": "string",
+                "enum": [
+                  "top_left",
+                  "top_right",
+                  "center",
+                  "bottom_left",
+                  "bottom",
+                  "bottom_right"
+                ]
+              }
+            },
+            "required": [
+              "link"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "slides"
+  ],
+  "additionalProperties": false,
+  "title": "postjet-render slides"
+}

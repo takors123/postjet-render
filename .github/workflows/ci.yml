@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm tsx scripts/schema.ts --check
+      - run: pnpm test
+      - name: The packed package works on its own
+        run: |
+          npm pack --silent
+          mkdir ../try && cd ../try && npm init -y > /dev/null
+          npm install --silent ../postjet-render/postjet-render-*.tgz
+          cp -r ../postjet-render/examples .
+          npx postjet-render examples/slideshow.json
+          npx postjet-render examples/captions.json
+          cp -r out "$GITHUB_WORKSPACE/out"
+      - uses: actions/upload-artifact@v4
+        if: matrix.node == 24
+        with:
+          name: rendered-examples
+          path: out
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --redact --no-banner

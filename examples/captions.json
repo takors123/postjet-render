@@ -1,0 +1,36 @@
+{
+  "$schema": "../schema/video.schema.json",
+  "segments": [
+    {
+      "clip": "media/glow.mp4",
+      "durationMs": 7200,
+      "text": [{ "text": "Word-by-word captions\nfrom any speech-to-text", "style": "white_bg", "position": "top" }]
+    }
+  ],
+  "audio": { "track": "media/beat.m4a" },
+  "captions": {
+    "position": "middle",
+    "words": [
+      { "text": "Give", "start": 0.3, "end": 0.5 },
+      { "text": "it", "start": 0.5, "end": 0.65 },
+      { "text": "the", "start": 0.65, "end": 0.8 },
+      { "text": "words", "start": 0.8, "end": 1.2 },
+      { "text": "and", "start": 1.2, "end": 1.4 },
+      { "text": "their", "start": 1.4, "end": 1.65 },
+      { "text": "times,", "start": 1.65, "end": 2.2 },
+      { "text": "and", "start": 2.6, "end": 2.8 },
+      { "text": "each", "start": 2.8, "end": 3.1 },
+      { "text": "one", "start": 3.1, "end": 3.35 },
+      { "text": "lights", "start": 3.35, "end": 3.7 },
+      { "text": "up", "start": 3.7, "end": 3.95 },
+      { "text": "as", "start": 3.95, "end": 4.1 },
+      { "text": "it", "start": 4.1, "end": 4.25 },
+      { "text": "is", "start": 4.25, "end": 4.4 },
+      { "text": "said.", "start": 4.4, "end": 4.9 },
+      { "text": "No", "start": 5.4, "end": 5.65 },
+      { "text": "browser", "start": 5.65, "end": 6.1 },
+      { "text": "needed!", "start": 6.1, "end": 6.7 }
+    ]
+  },
+  "progressBar": { "position": "bottom", "color": "#FFFFFF" }
+}

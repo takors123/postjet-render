@@ -1,0 +1,87 @@
+{
+  "name": "postjet-render",
+  "version": "0.1.0",
+  "description": "Turn JSON into TikTok, Reels and Shorts slides (JPEG) and videos (MP4) with word-by-word captions. No browser, no cloud: Satori, resvg, sharp and ffmpeg.",
+  "keywords": [
+    "tiktok",
+    "instagram",
+    "reels",
+    "shorts",
+    "slideshow",
+    "carousel",
+    "captions",
+    "subtitles",
+    "video",
+    "ffmpeg",
+    "satori",
+    "renderer",
+    "mcp",
+    "mcp-server"
+  ],
+  "homepage": "https://postjet.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/takors123/postjet-render.git"
+  },
+  "bugs": "https://github.com/takors123/postjet-render/issues",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "bin": {
+    "postjet-render": "dist/cli.js",
+    "postjet-render-mcp": "dist/mcp.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "default": "./dist/core.js"
+    },
+    "./schema/slides.json": "./schema/slides.schema.json",
+    "./schema/video.json": "./schema/video.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "schema",
+    "examples",
+    "THIRD_PARTY.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "schema": "tsx scripts/schema.ts",
+    "examples": "tsx scripts/examples.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "pnpm typecheck && pnpm test && pnpm build",
+    "prepare": "tsup"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@resvg/resvg-js": "2.6.2",
+    "opentype.js": "2.0.0",
+    "qrcode": "1.5.4",
+    "react": "^19.0.0",
+    "satori": "0.33.5",
+    "sharp": "0.35.5",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^19.0.0",
+    "jsqr": "1.4.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "author": "Postjet (https://postjet.io)"
+}
