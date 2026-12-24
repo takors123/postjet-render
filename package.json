@@ -1,6 +1,6 @@
 {
   "name": "postjet-render",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turn JSON into TikTok, Reels and Shorts slides (JPEG) and videos (MP4) with word-by-word captions. No browser, no cloud: Satori, resvg, sharp and ffmpeg.",
   "keywords": [
     "tiktok",
