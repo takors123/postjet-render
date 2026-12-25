@@ -1,5 +1,7 @@
 // renderVideo with the real ffmpeg, checked with ffprobe and on its frames.
 import { execFileSync } from "node:child_process";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -18,6 +20,19 @@ async function at(mp4: Buffer, ms: number, x: number, y: number) {
   return [...data];
 }
 const near = (actual: number[], wanted: number[], by = 14) => actual.forEach((v, i) => expect(Math.abs(v - wanted[i]!), `${actual} is not ${wanted}`).toBeLessThanOrEqual(by));
+
+/** A second of #F2541B whose colours are in `matrix`, and whose file says `tag`. */
+async function orangeClip(matrix: string, tag: string) {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "postjet-render-test-"));
+  try {
+    const file = path.join(dir, "orange.mp4");
+    const tags = `setparams=colorspace=${tag}:color_primaries=${tag}:color_trc=${tag}`;
+    execFileSync(FFMPEG, ["-v", "error", "-f", "lavfi", "-i", `color=c=0xF2541B:s=540x960:r=30:d=1,format=gbrp,scale=out_color_matrix=${matrix}:out_range=tv,format=yuv420p,${tags}`, "-c:v", "libx264", "-crf", "10", file]);
+    return new Uint8Array(await readFile(file));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 
 describe("renderVideo", () => {
   it("joins colours, pictures and clips into one MP4 the platforms take", async () => {
@@ -40,6 +55,22 @@ describe("renderVideo", () => {
     let green = 0;
     for (let i = 0; i < data.length; i += 3) if (data[i + 1]! > 120 && data[i + 1]! > data[i]! * 1.6 && data[i + 1]! > data[i + 2]! * 1.6) green += 1;
     expect(green).toBe(0);
+  });
+
+  it("keeps a grey picture grey", async () => {
+    const grey = await sharp({ create: { width: 1080, height: 1920, channels: 3, background: "#808080" } }).png().toBuffer();
+    const { mp4 } = await renderVideo({ segments: [{ image: new Uint8Array(grey), durationMs: 400 }] }, options);
+    near(await at(mp4, 200, 540, 960), [128, 128, 128], 1);
+  });
+
+  it.each([
+    ["says BT.709", "bt709", "bt709"],
+    ["says nothing", "bt709", "unknown"],
+    ["says BT.601", "smpte170m", "smpte170m"],
+  ])("keeps the colours of a clip that %s, under words and beside a picture", async (_, matrix, tag) => {
+    const clip = await orangeClip(matrix, tag);
+    const { mp4 } = await renderVideo({ segments: [{ color: "#808080", durationMs: 400 }, { clip, durationMs: 400, text: [{ text: "Hi", position: "bottom" }] }] }, options);
+    near(await at(mp4, 600, 540, 300), [242, 84, 27], 5);
   });
 
   it("splits the screen, and shows each word while it is said", async () => {

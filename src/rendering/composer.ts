@@ -127,6 +127,7 @@ type ProbeStream = {
   codec_name?: string;
   profile?: string;
   pix_fmt?: string;
+  color_space?: string;
   sample_rate?: string;
   channels?: number;
   width?: number;
@@ -156,6 +157,12 @@ function rate(text: string | undefined): number | null {
 const millis = (text: string | undefined): number => {
   const seconds = Number(text ?? 0);
   return Number.isFinite(seconds) ? Math.round(seconds * 1000) : 0;
+};
+
+/** Whether a clip doesn't say which matrix its colours are in. */
+const isUntagged = ({ streams = [] }: ProbeOutput) => {
+  const matrix = streams.find((s) => s.codec_type === "video" && !s.disposition?.attached_pic)?.color_space;
+  return !matrix || matrix === "unknown";
 };
 
 /** ffprobe's JSON as a ClipInfo, its sides as the clip is shown. Throws without a video stream. */
@@ -342,15 +349,23 @@ function ffmpegColour(hex: string, alpha?: number): string {
   return `0x${hex.slice(1).toUpperCase()}${alpha === undefined ? "" : `@${alpha.toFixed(3)}`}`;
 }
 
-/** Converts an RGBA layer to the video's own colours, so a theme's colours stay true. */
-const TO_BT709 = "scale=out_color_matrix=bt709:out_range=tv,format=yuva420p";
+/** The video's own colours. Everything is converted to them, so FINISH's tags are true and ffmpeg finds nothing left to match up. */
+const BT709 = "out_color_matrix=bt709:out_range=tv";
+/** Converts an RGBA layer, so a theme's colours stay true. */
+const TO_BT709 = `scale=${BT709},format=yuva420p`;
+/**
+ * For a clip that doesn't say its matrix: BT.709, as nearly every HD clip is.
+ * It only says so and converts nothing. ffmpeg would take BT.601, and since
+ * 7.1 it would shift the clip to match a layer or the next segment.
+ */
+const ASSUME_BT709 = "setparams=colorspace=bt709,";
 /**
  * Scaled to cover the frame and cropped about its centre. A picture (`still`)
- * is a JPEG or a PNG, whose colours aren't the video's: they are converted. A
- * clip keeps its own, which are the video's in practice.
+ * is a JPEG or a PNG: without the two extra flags its greys lose up to 4
+ * levels. A keyed person (`alpha`) keeps what is see-through.
  */
-const fill = (height = CLIP_HEIGHT, still = false) =>
-  `scale=${CLIP_WIDTH}:${height}:force_original_aspect_ratio=increase:flags=lanczos${still ? ":out_color_matrix=bt709:out_range=tv,format=yuv420p" : ""},crop=${CLIP_WIDTH}:${height},setsar=1`;
+const fill = (height = CLIP_HEIGHT, { still = false, alpha = false } = {}) =>
+  `scale=${CLIP_WIDTH}:${height}:force_original_aspect_ratio=increase:flags=lanczos${still ? "+accurate_rnd+full_chroma_int" : ""}:${BT709},format=${alpha ? "yuva420p" : "yuv420p"},crop=${CLIP_WIDTH}:${height},setsar=1`;
 const FINISH = "format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709[v]";
 
 /** One layer over the picture so far, and where it goes. */
@@ -399,6 +414,8 @@ export type ComposeFiles = {
   captions: string | null;
   track: string | null;
   voice: string | null;
+  /** The clips above that don't say which matrix their colours are in: taken as BT.709. */
+  untagged?: string[];
   output: string;
 };
 
@@ -443,14 +460,16 @@ export function composeArgs(files: ComposeFiles, plan: ComposePlan): string[] {
     // From black over its first ms, timed from the segment's own start.
     const fade = segment.fadeInMs ? `,fade=t=in:st=0:d=${seconds(Math.min(segment.fadeInMs, segment.lengthMs))}` : "";
     const end = `${blur}${fade},format=yuv420p[c${i}]`;
-    const cut = (input: number, startMs: number) => {
+    const cut = (input: number, file: string, startMs: number) => {
       const from = frameAt(startMs);
-      return `[${input}:v]fps=${CLIP_FPS},trim=start_frame=${from}:end_frame=${from + frames},setpts=PTS-STARTPTS`;
+      return `[${input}:v]${files.untagged?.includes(file) ? ASSUME_BT709 : ""}fps=${CLIP_FPS},trim=start_frame=${from}:end_frame=${from + frames},setpts=PTS-STARTPTS`;
     };
+    const file = files.segments[i]!;
     if (segment.split) {
       // Each clip scaled to fill its part and cropped about its centre, stacked at the line (even heights).
       const top = 2 * Math.round((segment.split.line * CLIP_HEIGHT) / 2);
-      parts.push(`${cut(clips[i]!, segment.startMs)},${fill(top)}[t${i}]`, `${cut(below[splits++]!, segment.split.startMs)},${fill(CLIP_HEIGHT - top)}[b${i}]`);
+      parts.push(`${cut(clips[i]!, file, segment.startMs)},${fill(top)}[t${i}]`, `${cut(below[splits]!, files.below[splits]!, segment.split.startMs)},${fill(CLIP_HEIGHT - top)}[b${i}]`);
+      splits += 1;
       parts.push(`[t${i}][b${i}]vstack=inputs=2${end}`);
       return;
     }
@@ -458,13 +477,14 @@ export function composeArgs(files: ComposeFiles, plan: ComposePlan): string[] {
       const { color, corner } = segment.key;
       const key = `chromakey=color=${ffmpegColour(color)}:similarity=${keySimilarity(color)}:blend=${KEY_BLEND},despill=type=green`;
       // Keyed at its own size, then scaled to its corner's width, or to fill the frame.
-      parts.push(`${cut(clips[i]!, segment.startMs)},${key},${corner ? `scale=${cornerWidth(corner.size)}:-2:flags=lanczos,setsar=1` : fill()}[k${i}]`);
-      parts.push(`${cut(behind[keys++]!, 0)},${fill(CLIP_HEIGHT, !segment.key.video)}[p${i}]`);
+      parts.push(`${cut(clips[i]!, file, segment.startMs)},${key},${corner ? `scale=${cornerWidth(corner.size)}:-2:flags=lanczos:${BT709},format=yuva420p,setsar=1` : fill(CLIP_HEIGHT, { alpha: true })}[k${i}]`);
+      parts.push(`${cut(behind[keys]!, files.behind[keys]!, 0)},${fill(CLIP_HEIGHT, { still: !segment.key.video })}[p${i}]`);
+      keys += 1;
       const place = corner ? `x=${onLeft(corner.place) ? "0" : "W-w"}:y=${onTop(corner.place) ? "0" : "H-h"}` : "0:0";
       parts.push(`[p${i}][k${i}]overlay=${place}:format=auto${end}`);
       return;
     }
-    parts.push(`${cut(clips[i]!, segment.startMs)},${fill(CLIP_HEIGHT, segment.kind === "still")}${end}`);
+    parts.push(`${cut(clips[i]!, file, segment.startMs)},${fill(CLIP_HEIGHT, { still: segment.kind === "still" })}${end}`);
   });
   parts.push(`${segments.map((_, i) => `[c${i}]`).join("")}concat=n=${segments.length}:v=1:a=0[bg]`);
   segments.forEach(({ tint }, i) => {
@@ -565,6 +585,9 @@ export async function compose(input: ComposeInput, ffmpegPath: string): Promise<
       voice: input.voice ? await write("voice", input.voice) : null,
       output: path.join(dir, "video.mp4"),
     };
+    const clips = [...files.segments, ...files.below, ...files.behind].filter((file) => file.endsWith(".mp4"));
+    const probed = await Promise.all(clips.map((file) => probeJson(ffmpegPath, file)));
+    files.untagged = clips.filter((_, i) => isUntagged(probed[i]!));
     // Ten seconds of encoding for each second of video, three minutes at least.
     const timeoutMs = Math.max(180_000, 10 * durationMs);
     const encode = await run(ffmpegPath, composeArgs(files, plan), timeoutMs, input.signal);
