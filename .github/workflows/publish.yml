@@ -39,8 +39,7 @@ jobs:
             echo "::error::The release is $TAG, but package.json says $VERSION. Name the release v$VERSION, or change the version first."
             exit 1
           fi
-          npm pack --silent
-          npm publish "./postjet-render-$VERSION.tgz" --access public --dry-run
+          npm pack
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
